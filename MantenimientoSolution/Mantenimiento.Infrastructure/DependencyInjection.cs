@@ -11,7 +11,7 @@ public static class DependencyInjection
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
          // 1. Registrar el AppDbContext con SQL Server
-        services.AddDbContext<AppDbContext>(options => options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
+        services.AddDbContext<AppDbContext>(options => options.UseSqlServer(configuration.GetConnectionString("SilverConnection")));
 
         // 2. Registrar IAppDbContext para que se pueda inyectar en los casos de uso
         services.AddScoped<IAppDbContext>(provider => provider.GetRequiredService<AppDbContext>());
