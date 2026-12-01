@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{base_url}}api/Equipment/2"
+method: GET
+body:
+  type: json
+  content: ""
+order: 2000

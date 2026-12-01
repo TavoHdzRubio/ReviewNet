@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{base_url}}api/Equipment"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"code\": \"111111\",\r
+
+    \    \"name\": \"Prueba a borrar\",\r
+
+    \    \"area\": \"Sastreria\",\r
+
+    \    \"active\": false\r
+
+    }"
+order: 3000

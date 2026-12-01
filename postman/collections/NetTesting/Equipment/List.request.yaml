@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{base_url}}api/Equipment"
+method: GET
+queryParams:
+  - key: Name
+    value: dro
+    disabled: true
+    description: ""
+  - key: Active
+    value: "true"
+    disabled: true
+    description: ""
+order: 1000

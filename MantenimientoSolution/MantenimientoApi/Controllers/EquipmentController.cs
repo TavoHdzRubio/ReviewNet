@@ -4,12 +4,65 @@ using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Mantenimiento.Application.Equipment.DTOs;
 using Mantenimiento.Application.Equipment.UseCases;
-using Mantenimiento.Application.Common.Exceptions;
 
 [ApiController]
 [Route("api/[controller]")]
 public class EquipmentController : ControllerBase
 {
+    
+    [HttpGet]
+    public async Task<IActionResult> GetAllEquipment(
+        [FromQuery] GetEquipmentsRequest request, 
+        [FromServices] IValidator<GetEquipmentsRequest> validator,
+        [FromServices] GetEquipmentsUseCase useCase,
+        CancellationToken ct
+    )
+    {
+        var result = await validator.ValidateAsync(request);
+        if (!result.IsValid)
+        {
+            return BadRequest(result.Errors);
+        }
+
+        var equipmentList = await useCase.Handle(request, ct);
+        return Ok(equipmentList);
+    }
+
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetEquipmentById(int id, 
+        [FromServices] GetEquipmentByIdUseCase useCase,
+        [FromServices] IValidator<GetEquipmentByIdRequest> validator,
+        CancellationToken ct
+    )
+    {
+        var request = new GetEquipmentByIdRequest(Id: id);
+        var result = await validator.ValidateAsync(request);
+        if (!result.IsValid)
+        {
+            return BadRequest(result.Errors);
+        }
+
+        var equipment = await useCase.Handle(request, ct);
+        return Ok(equipment);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> CreateEquipment(
+        [FromBody] CreateEquipmentRequest request, 
+        [FromServices] IValidator<CreateEquipmentRequest> validator,
+        [FromServices] CreateEquipmentUseCase useCase,
+        CancellationToken ct
+    )
+    {
+        var result = await validator.ValidateAsync(request);
+        if (!result.IsValid)
+        {
+            return BadRequest(result.Errors);
+        }
+        
+        int? createdEquipmentId = await useCase.Handle(request, ct);
+        return CreatedAtAction(nameof(CreateEquipment), new { id = createdEquipmentId }, request);
+    }
     
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateEquipment(int id, 
@@ -25,15 +78,33 @@ public class EquipmentController : ControllerBase
             return BadRequest(result.Errors);
         }
         
-        try
+        var command = new UpdateEquipmentRequest
+        (
+            Id: id,
+            Code: request.Code,
+            Name: request.Name,
+            Area: request.Area,
+            Active: request.Active
+        );
+        var updatedEquipment = await useCase.Handle(command, ct);
+        return Ok(CreatedAtAction(nameof(UpdateEquipment), new { id = command.Id }, command));
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteEquipment(int id, 
+        [FromServices] IValidator<DeleteEquipmentRequest> validator,
+        [FromServices] DeleteEquipmentUseCase useCase,
+        CancellationToken ct
+    )
+    {
+        var request = new DeleteEquipmentRequest(Id: id);
+        var result = await validator.ValidateAsync(request);
+        if (!result.IsValid)
         {
-            var updatedEquipment = await useCase.Handle(request, ct);
-        }
-        catch (NotFoundException ex)
-        {
-            return NotFound(ex.Message);
+            return BadRequest(result.Errors);
         }
 
-        return Ok(CreatedAtAction(nameof(UpdateEquipment), new { id = request.Id }, request));
+        await useCase.Handle(new DeleteEquipmentRequest(Id: id), ct);
+        return NoContent();
     }
 }
