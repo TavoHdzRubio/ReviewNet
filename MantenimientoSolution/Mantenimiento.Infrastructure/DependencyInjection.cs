@@ -1,10 +1,13 @@
 namespace Mantenimiento.Infrastructure;
 
-using Mantenimiento.Infrastructure.Persistence;
+using Mantenimiento.Application.Common.Interfaces;
 using Mantenimiento.Application.Interfaces;
+using Mantenimiento.Infrastructure.Authentication;
+using Mantenimiento.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+
 
 public static class DependencyInjection
 {
@@ -15,6 +18,9 @@ public static class DependencyInjection
 
         // 2. Registrar IAppDbContext para que se pueda inyectar en los casos de uso
         services.AddScoped<IAppDbContext>(provider => provider.GetRequiredService<AppDbContext>());
+
+        // 3. Registrar el PasswordHasher
+        services.AddSingleton<IPasswordHasher, PasswordHasher>();
 
         return services;
     }

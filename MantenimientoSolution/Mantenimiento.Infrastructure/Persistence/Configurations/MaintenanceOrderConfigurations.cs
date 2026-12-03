@@ -25,6 +25,11 @@ public class MaintenanceOrderConfigurations : IEntityTypeConfiguration<Maintenan
             .HasForeignKey(x => x.MaintenanceOrderTypesId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.HasOne(x => x.User)
+            .WithMany()
+            .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.HasOne(x => x.Equipment)
             .WithMany(x => x.Orders)
             .HasForeignKey(x => x.EquipmentId)
