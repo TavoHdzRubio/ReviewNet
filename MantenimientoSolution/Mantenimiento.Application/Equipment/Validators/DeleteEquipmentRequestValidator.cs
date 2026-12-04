@@ -9,6 +9,6 @@ public class DeleteEquipmentRequestValidator : AbstractValidator<DeleteEquipment
     {
         RuleFor(x => x.Id)
             .GreaterThan(0)
-            .WithMessage("The Id must be greater than 0.");
+            .WithMessage("El Id del equipo debe ser mayor que cero.");
     }
 }

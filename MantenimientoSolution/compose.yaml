@@ -1,5 +1,47 @@
 services:
   infrastructure-unit-tests:
+    profiles:
+      - tools
     build:
       context: .
       dockerfile: Dockerfile.tests
+
+  infrastructure-migrations:
+    profiles:
+      - tools
+    build:
+      context: .
+      dockerfile: Dockerfile.migrations
+    environment:
+      ConnectionStrings__SilverConnection: ${MANTENIMIENTO_CONNECTION_STRING:-}
+    volumes:
+      - ./Mantenimiento.Infrastructure/Migrations:/src/Mantenimiento.Infrastructure/Migrations
+
+  mantenimiento-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__SilverConnection: ${MANTENIMIENTO_CONNECTION_STRING:-}
+    ports:
+      - "8080:8080"
+
+  mantenimiento-api-dev:
+    profiles:
+      - dev
+    build:
+      context: .
+      dockerfile: Dockerfile.api.dev
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__SilverConnection: ${MANTENIMIENTO_CONNECTION_STRING:-}
+    ports:
+      - "8081:8080"
+    develop:
+      watch:
+        - action: sync+restart
+          path: .
+          target: /src

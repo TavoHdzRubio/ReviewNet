@@ -1,5 +1,6 @@
-using Mantenimiento.Application.Users.DTOs;
+using Mantenimiento.Application.Common.Interfaces;
 using Mantenimiento.Application.Interfaces;
+using Mantenimiento.Application.Users.DTOs;
 using Mantenimiento.Domain.Entities;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -9,10 +10,12 @@ namespace Mantenimiento.Application.Users.UserCases;
 public class CreateUserUseCase : IRequestHandler<CreateUserCommand, UserResponse>
 {
     private readonly IAppDbContext _context;
+    private readonly IPasswordHasher _passwordHasher;
 
-    public CreateUserUseCase(IAppDbContext context)
+    public CreateUserUseCase(IAppDbContext context, IPasswordHasher passwordHasher)
     {
         _context = context;
+        _passwordHasher = passwordHasher;
     }
 
     public async Task<UserResponse> Handle(CreateUserCommand request, CancellationToken cancellationToken)
@@ -24,6 +27,8 @@ public class CreateUserUseCase : IRequestHandler<CreateUserCommand, UserResponse
         {
             throw new InvalidOperationException($"A user with the email '{request.Email}' already exists.");
         }
+        // Password hashing
+        var passwordHash = _passwordHasher.Hash(request.Password);
 
         var user = new User
         {
@@ -31,10 +36,12 @@ public class CreateUserUseCase : IRequestHandler<CreateUserCommand, UserResponse
             LastName = request.LastName,
             Email = request.Email,
             Phone = request.Phone,
-            Active = request.Active
+            Active = request.Active,
+            Password = passwordHash
         };
 
-        await _context.User.AddAsync(user);
+        _context.User.Add(user);
+        await _context.SaveChangesAsync(cancellationToken);
 
         return new UserResponse(
             user.Id,

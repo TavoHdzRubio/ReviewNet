@@ -96,6 +96,9 @@ namespace Mantenimiento.Infrastructure.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("EquipmentId");
@@ -103,6 +106,8 @@ namespace Mantenimiento.Infrastructure.Migrations
                     b.HasIndex("MaintenanceOrderStatusId");
 
                     b.HasIndex("MaintenanceOrderTypesId");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("MaintenanceOrder");
                 });
@@ -172,6 +177,59 @@ namespace Mantenimiento.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Mantenimiento.Domain.Entities.User", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("LastLogin")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Password")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("User");
+                });
+
             modelBuilder.Entity("Mantenimiento.Domain.Entities.MaintenanceOrder", b =>
                 {
                     b.HasOne("Mantenimiento.Domain.Entities.Equipment", "Equipment")
@@ -192,14 +250,27 @@ namespace Mantenimiento.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Mantenimiento.Domain.Entities.User", "User")
+                        .WithMany("Orders")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Equipment");
 
                     b.Navigation("MaintenanceOrderStatus");
 
                     b.Navigation("MaintenanceOrderTypes");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Mantenimiento.Domain.Entities.Equipment", b =>
+                {
+                    b.Navigation("Orders");
+                });
+
+            modelBuilder.Entity("Mantenimiento.Domain.Entities.User", b =>
                 {
                     b.Navigation("Orders");
                 });

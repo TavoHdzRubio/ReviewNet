@@ -1,5 +1,7 @@
 **/bin/
 **/obj/
 **/appsettings*.json
+.env
+.env.*
 .git/
 .vs/
