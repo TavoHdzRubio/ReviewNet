@@ -22,6 +22,11 @@ public class UserConfigurations : IEntityTypeConfiguration<User>
         builder.Property(u => u.UpdatedAt).IsRequired(false);
         builder.Property(u => u.DeletedAt).IsRequired(false);
 
+        builder.HasOne(x => x.Profile)
+            .WithMany(x => x.Users)
+            .HasForeignKey(x => x.ProfileId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         // Seed an initial admin user
         // Hashed password should be generated using a secure hashing algorithm in a real application
 

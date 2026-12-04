@@ -9,7 +9,12 @@ public interface IAppDbContext
     DbSet<MaintenanceOrderTypes> MaintenanceOrderTypes { get; }
     DbSet<Equipment> Equipment { get; }
     DbSet<MaintenanceOrder> MaintenanceOrder { get; }
+    
     DbSet<User> User { get; }
+    DbSet<Profile> Profile { get; }
+    DbSet<Module> Module { get; }
+    DbSet<Permission> Permission { get; }
+    DbSet<ProfilePermission> ProfilePermission { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

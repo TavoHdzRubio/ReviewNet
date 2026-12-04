@@ -14,7 +14,12 @@ public class AppDbContext : DbContext, IAppDbContext
     public DbSet<MaintenanceOrderTypes> MaintenanceOrderTypes { get; set; } = null!;
     public DbSet<Equipment> Equipment { get; set; } = null!;
     public DbSet<MaintenanceOrder> MaintenanceOrder { get; set; } = null!;
+    
     public DbSet<User> User { get; set; } = null!;
+    public DbSet<Profile> Profile { get; set; } = null!;
+    public DbSet<Module> Module { get; set; } = null!;
+    public DbSet<Permission> Permission { get; set; } = null!;
+    public DbSet<ProfilePermission> ProfilePermission { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
