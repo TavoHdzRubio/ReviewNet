@@ -34,5 +34,9 @@ public class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
 
         RuleFor(x => x.Active)
             .NotNull().WithMessage("El estado de activación es obligatorio.");
+
+        RuleFor(u => u.ProfileId)
+            .NotEmpty().WithMessage("El perfil es obligatorio.")
+            .GreaterThan(0).WithMessage("El perfil es obligatorio.");
     }
 }

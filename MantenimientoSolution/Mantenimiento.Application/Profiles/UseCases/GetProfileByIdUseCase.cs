@@ -5,7 +5,7 @@ using Mantenimiento.Application.Interfaces;
 using Mantenimiento.Application.Profiles.DTOs;
 using Mantenimiento.Application.Common.Exceptions;
 
-namespace Mantenimiento.Application.Profiles.UserCases;
+namespace Mantenimiento.Application.Profiles.UseCases;
 
 public class GetProfileByIdUseCase : IRequestHandler<GetProfileByIdQuery, Profile>
 {

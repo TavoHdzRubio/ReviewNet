@@ -1,6 +1,6 @@
 using FluentValidation;
 using Mantenimiento.Application.Users.DTOs;
-using Mantenimiento.Application.Users.UserCases;
+using Mantenimiento.Application.Users.UseCases;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MantenimientoApi.Controllers;

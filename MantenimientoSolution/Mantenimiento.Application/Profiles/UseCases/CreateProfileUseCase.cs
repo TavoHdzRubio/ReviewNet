@@ -4,7 +4,7 @@ using Mantenimiento.Domain.Entities;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace Mantenimiento.Application.Profiles.UserCases;
+namespace Mantenimiento.Application.Profiles.UseCases;
 
 public class CreateProfileUseCase : IRequestHandler<CreateProfileCommand, ProfileResponse>
 {

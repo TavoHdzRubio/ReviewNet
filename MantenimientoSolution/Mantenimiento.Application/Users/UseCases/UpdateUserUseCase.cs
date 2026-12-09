@@ -5,7 +5,7 @@ using Mantenimiento.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using MediatR;
 
-namespace Mantenimiento.Application.Users.UserCases;
+namespace Mantenimiento.Application.Users.UseCases;
 
 public class UpdateUserUseCase : IRequestHandler<UpdateUserCommand, UserResponse>
 {
@@ -27,7 +27,13 @@ public class UpdateUserUseCase : IRequestHandler<UpdateUserCommand, UserResponse
         var existingUser = await _context.User.FirstOrDefaultAsync(u => u.Email == request.Email && u.Id != request.Id && u.DeletedAt == null, cancellationToken);
         if (existingUser != null)
         {
-            throw new InvalidOperationException($"A user with the email '{request.Email}' already exists.");
+            throw new InvalidOperationException($"Un usuario con correo '{request.Email}' ya existe.");
+        }
+        // Exists profile
+        var existingProfile = await _context.Profile.FirstOrDefaultAsync(p => p.Id == request.ProfileId && p.DeletedAt == null, cancellationToken);
+        if (existingProfile == null)
+        {
+            throw new NotFoundException("Profile", request.ProfileId);
         }
 
         user.Name = request.Name;
@@ -35,6 +41,7 @@ public class UpdateUserUseCase : IRequestHandler<UpdateUserCommand, UserResponse
         user.Email = request.Email;
         user.Phone = request.Phone;
         user.Active = request.Active;
+        user.ProfileId = request.ProfileId;
         user.UpdatedAt = DateTime.UtcNow;
         await _context.SaveChangesAsync(cancellationToken);
 
@@ -47,8 +54,8 @@ public class UpdateUserUseCase : IRequestHandler<UpdateUserCommand, UserResponse
             user.Active,
             user.UpdatedAt,
             user.LastLogin,
-            null,
-            ""
+            user.ProfileId,
+            existingProfile.Name
         );
 
         return userResponse;

@@ -5,7 +5,7 @@ using Mantenimiento.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using MediatR;
 
-namespace Mantenimiento.Application.Users.UserCases;
+namespace Mantenimiento.Application.Users.UseCases;
 
 public class DeleteUserUseCase : IRequestHandler<DeleteUserCommand, User?>
 {

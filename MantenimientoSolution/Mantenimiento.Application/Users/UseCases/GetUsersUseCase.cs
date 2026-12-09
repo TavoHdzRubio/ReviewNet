@@ -1,9 +1,10 @@
 using Mantenimiento.Application.Users.DTOs;
 using Mantenimiento.Application.Interfaces;
+using Mantenimiento.Application.Users;
 using Microsoft.EntityFrameworkCore;
 using MediatR;
 
-namespace Mantenimiento.Application.Users.UserCases;
+namespace Mantenimiento.Application.Users.UseCases;
 
 public class GetUsersUseCase : IRequestHandler<GetUsersQuery, IEnumerable<UserResponse>>
 {
@@ -16,7 +17,7 @@ public class GetUsersUseCase : IRequestHandler<GetUsersQuery, IEnumerable<UserRe
 
     public async Task<IEnumerable<UserResponse>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
     {
-        var query = _context.User.Include(u => u.Profile).AsNoTracking().AsQueryable();
+        var query = _context.User.AsQueryable(); // .Include(u => u.Profile).AsNoTracking()
 
         if (!string.IsNullOrEmpty(request.FullName))
         {
@@ -49,19 +50,6 @@ public class GetUsersUseCase : IRequestHandler<GetUsersQuery, IEnumerable<UserRe
             query = query.Skip(skip).Take(pageSize);
         }
 
-        var users = await query.ToListAsync(cancellationToken);
-
-        return users.Select(u => new UserResponse(
-            u.Id,
-            u.Name,
-            u.LastName,
-            u.Email,
-            u.Phone,
-            u.Active,
-            u.UpdatedAt,
-            u.LastLogin,
-            u.ProfileId,
-            u.Profile == null ? "" : u.Profile.Name
-        ));
+        return await query.Select(UserProjections.ToResponse).ToListAsync(cancellationToken);;
     }
 }

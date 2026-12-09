@@ -5,7 +5,7 @@ using Mantenimiento.Application.Interfaces;
 using Mantenimiento.Application.Profiles.DTOs;
 using Mantenimiento.Application.Common.Exceptions;
 
-namespace Mantenimiento.Application.Profiles.UserCases;
+namespace Mantenimiento.Application.Profiles.UseCases;
 
 public class UpdateProfileUseCase : IRequestHandler<UpdateProfileCommand, ProfileResponse>
 {
@@ -21,11 +21,11 @@ public class UpdateProfileUseCase : IRequestHandler<UpdateProfileCommand, Profil
         // Validation: Check if a profile with the same name already exists
         var existingProfile = await _context.Profile
             .AsNoTracking()
-            .FirstOrDefaultAsync(p => p.Name == request.Name && p.DeletedAt == null && p.Id == request.Id, cancellationToken);
+            .FirstOrDefaultAsync(p => p.Name == request.Name && p.DeletedAt == null && p.Id != request.Id, cancellationToken);
 
         if (existingProfile != null)
         {
-            throw new InvalidOperationException($"A profile with the name '{request.Name}' already exists.");
+            throw new InvalidOperationException($"Un perfil con el nombre de '{request.Name}' ya existe.");
         }
 
         var profile = await _context.Profile

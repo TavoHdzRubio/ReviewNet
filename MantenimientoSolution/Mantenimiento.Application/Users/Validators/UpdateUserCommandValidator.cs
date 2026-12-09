@@ -25,5 +25,9 @@ public class UpdateUserCommandValidator : AbstractValidator<UpdateUserCommand>
         RuleFor(x => x.Phone)
             .NotEmpty().WithMessage("El teléfono del usuario no puede estar vacío.")
             .Matches(@"^\+?\d{10,15}$").WithMessage("El teléfono del usuario no es válido.");
+        
+        RuleFor(u => u.ProfileId)
+            .NotEmpty().WithMessage("El perfil es obligatorio.")
+            .GreaterThan(0).WithMessage("El perfil es obligatorio.");
     }
 }

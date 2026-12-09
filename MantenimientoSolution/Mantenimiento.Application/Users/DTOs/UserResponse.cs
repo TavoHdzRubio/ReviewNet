@@ -10,5 +10,5 @@ public sealed record UserResponse(
     DateTime? UpdatedAt,
     DateTime? LastLogin,
     int? ProfileId,
-    string profileName
+    string ProfileName
 );

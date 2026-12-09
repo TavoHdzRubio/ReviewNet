@@ -5,7 +5,7 @@
 - Propagar `CancellationToken`.
 - Organización en Application: `<Modulo>/{DTOs, UseCases, Validators}`.
 - Nombres: `Create<Entidad>Command`, `Get<Entidad>sQuery`, `<Entidad>Response`, `<Accion><Entidad>UseCase`, `<Peticion>Validator`.
-  - 🟡 `Equipment` usa `...Request` y `Users`/`Profiles` usan la carpeta `UserCases`. Lo nuevo sigue las reglas de arriba.
+  - 🟡 `Equipment` usa `...Request`; `Users` y `Profiles` aún usan la carpeta `UserCases`. Lo nuevo sigue las reglas de arriba.
 - Consultas de solo lectura: `AsNoTracking` y proyección a DTO con `Select`.
 - Filtrar `DeletedAt == null` en toda lectura y actualización.
 - Las longitudes de los validadores coinciden con las configuraciones de EF.

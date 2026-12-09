@@ -9,5 +9,6 @@ public sealed class UpdateUserCommand : IRequest<UserResponse>
     public string LastName { get; set; } = null!;
     public string Email { get; set; } = null!;
     public string Phone { get; set; } = null!;
+    public int ProfileId { get; set; }
     public bool Active { get; set; }
 }

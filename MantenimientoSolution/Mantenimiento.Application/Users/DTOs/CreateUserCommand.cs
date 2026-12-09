@@ -8,5 +8,6 @@ public sealed record CreateUserCommand(
     string Email,
     string Phone,
     string Password,
+    int ProfileId,
     bool Active
 ): IRequest<UserResponse>;
