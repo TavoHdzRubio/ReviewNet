@@ -61,7 +61,7 @@ public class EquipmentController : ControllerBase
         }
         
         int? createdEquipmentId = await useCase.Handle(request, ct);
-        return CreatedAtAction(nameof(CreateEquipment), new { id = createdEquipmentId }, request);
+        return CreatedAtAction(nameof(GetEquipmentById), new { id = createdEquipmentId }, request);
     }
     
     [HttpPut("{id}")]
@@ -72,12 +72,6 @@ public class EquipmentController : ControllerBase
         CancellationToken ct
     )
     {
-        var result = await validator.ValidateAsync(request);
-        if (!result.IsValid)
-        {
-            return BadRequest(result.Errors);
-        }
-        
         var command = new UpdateEquipmentRequest
         (
             Id: id,
@@ -86,8 +80,14 @@ public class EquipmentController : ControllerBase
             Area: request.Area,
             Active: request.Active
         );
+        var result = await validator.ValidateAsync(command);
+        if (!result.IsValid)
+        {
+            return BadRequest(result.Errors);
+        }
+        
         var updatedEquipment = await useCase.Handle(command, ct);
-        return Ok(CreatedAtAction(nameof(UpdateEquipment), new { id = command.Id }, command));
+        return Ok(CreatedAtAction(nameof(GetEquipmentById), new { id = command.Id }, command));
     }
 
     [HttpDelete("{id}")]

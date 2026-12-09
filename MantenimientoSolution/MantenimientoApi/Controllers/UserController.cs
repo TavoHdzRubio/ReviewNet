@@ -62,7 +62,7 @@ public class UserController : ControllerBase
             return BadRequest(validationResult.Errors);
         }
         var userResponse = await useCase.Handle(request, ct);
-        return CreatedAtAction(nameof(CreateUser), new { id = userResponse.Id }, userResponse);
+        return CreatedAtAction(nameof(GetUserById), new { id = userResponse.Id }, userResponse);
     }
 
     [HttpPut("{id}")]

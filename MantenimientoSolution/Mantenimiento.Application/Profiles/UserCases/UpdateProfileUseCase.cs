@@ -18,8 +18,19 @@ public class UpdateProfileUseCase : IRequestHandler<UpdateProfileCommand, Profil
 
     public async Task<ProfileResponse> Handle(UpdateProfileCommand request, CancellationToken cancellationToken)
     {
+        // Validation: Check if a profile with the same name already exists
+        var existingProfile = await _context.Profile
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p => p.Name == request.Name && p.DeletedAt == null && p.Id == request.Id, cancellationToken);
+
+        if (existingProfile != null)
+        {
+            throw new InvalidOperationException($"A profile with the name '{request.Name}' already exists.");
+        }
+
         var profile = await _context.Profile
             .Include(p => p.ProfilePermissions)
+            .Include(p => p.Users)
             .FirstOrDefaultAsync(p => p.Id == request.Id && p.DeletedAt == null, cancellationToken);
 
         if (profile == null)
@@ -30,6 +41,7 @@ public class UpdateProfileUseCase : IRequestHandler<UpdateProfileCommand, Profil
         profile.Name = request.Name;
         profile.Description = request.Description;
         profile.Active = request.Active;
+        profile.UpdatedAt = DateTime.UtcNow;
 
         // Update permissions
         profile.ProfilePermissions.Clear();

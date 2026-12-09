@@ -6,11 +6,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Mantenimiento.Application.Profiles.UserCases;
 
-public class GetProfilesQueryUseCase : IRequestHandler<GetProfilesQuery, IEnumerable<ProfileResponse>>
+public class GetProfilesUseCase : IRequestHandler<GetProfilesQuery, IEnumerable<ProfileResponse>>
 {
     private readonly IAppDbContext _context;
 
-    public GetProfilesQueryUseCase(IAppDbContext context)
+    public GetProfilesUseCase(IAppDbContext context)
     {
         _context = context;
     }

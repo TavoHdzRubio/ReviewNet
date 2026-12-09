@@ -9,7 +9,7 @@ public class CreateEquipmentRequestValidator : AbstractValidator<CreateEquipment
     {
         RuleFor(x => x.Name)
             .NotEmpty().WithMessage("El nombre del equipo es obligatorio.")
-            .MaximumLength(255).WithMessage("El nombre del equipo no puede exceder los 255 caracteres.");
+            .MaximumLength(100).WithMessage("El nombre del equipo no puede exceder los 100 caracteres.");
 
         RuleFor(x => x.Code)
             .NotEmpty().WithMessage("El código es obligatorio.")

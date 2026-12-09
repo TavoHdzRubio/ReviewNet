@@ -43,6 +43,7 @@ public class GetEquipmentsUseCase : IRequestHandler<GetEquipmentsRequest, IEnume
 
         // Exlude deleted equipment
         query = query.Where(e => e.DeletedAt == null);
+        query = query.OrderBy(e => e.Name);
 
         if (request.PageNumber.HasValue && request.PageSize.HasValue)
         {

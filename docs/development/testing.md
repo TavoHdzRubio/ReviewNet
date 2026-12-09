@@ -1,0 +1,31 @@
+# Pruebas
+
+## Proyectos
+| Proyecto | Tipo | Qué prueba | Estado |
+|---|---|---|---|
+| `tests/Infrastructure.UnitTests` | Unitarias | Hashing; después generación de tokens | 🟡 |
+| `tests/Application.UnitTests` | Unitarias | Casos de uso y validadores | ⬜ |
+| `tests/Api.IntegrationTests` | Integración | HTTP, serialización, autorización 401/403, base de datos | ⬜ |
+| `tests/Domain.UnitTests` | Unitarias | Reglas dentro de las entidades | ⬜ cuando haya reglas |
+| `tests/ArchitectureTests` | Arquitectura | Que las capas respeten sus dependencias (NetArchTest o ArchUnitNET) | ⬜ opcional |
+
+Estrategia de base de datos: [ADR 0004](../architecture/adr/0004-estrategia-pruebas.md).
+
+## ¿Qué se prueba en Domain?
+Comportamiento, no propiedades. Hoy las entidades solo tienen `get; set;`, así que no hay nada que valga la pena probar. Habrá pruebas cuando existan, por ejemplo:
+
+- Transiciones de estado: una orden completada no vuelve a "En Proceso".
+- Invariantes: no se crea una orden para un equipo inactivo.
+- Cálculos: fecha del siguiente mantenimiento preventivo.
+- *Value objects*: un correo o un código de equipo no admite formatos inválidos.
+
+Son las pruebas más rápidas: sin base de datos ni mocks.
+
+## Convenciones
+- Nombre: `Metodo_Escenario_ResultadoEsperado`.
+- Estructura Arrange, Act, Assert.
+- Cada prueba es independiente y crea sus propios datos.
+- Por caso de uso, como mínimo: camino feliz, no encontrado y cada regla de negocio.
+
+## Ejecución
+En Docker (ver [Puesta en marcha](getting-started.md)). `Dockerfile.tests` solo ejecuta `Infrastructure.UnitTests`; al agregar proyectos hay que actualizarlo o añadir servicios en `compose.yaml`. El nombre del servicio actual deberá generalizarse.

@@ -18,7 +18,7 @@ public class UpdateEquipmentUseCase : IRequestHandler<UpdateEquipmentRequest, in
 
     public async Task<int?> Handle(UpdateEquipmentRequest request, CancellationToken ct = default)
     {
-        Equipment? equipment = await _context.Equipment.SingleOrDefaultAsync(e => e.Id == request.Id, ct);
+        Equipment? equipment = await _context.Equipment.SingleOrDefaultAsync(e => e.Id == request.Id && e.DeletedAt == null, ct);
         
         if (equipment is null)
         {

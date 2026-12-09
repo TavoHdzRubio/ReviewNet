@@ -22,6 +22,8 @@ public class UserConfigurations : IEntityTypeConfiguration<User>
         builder.Property(u => u.UpdatedAt).IsRequired(false);
         builder.Property(u => u.DeletedAt).IsRequired(false);
 
+        builder.HasIndex(u => u.Email).IsUnique().HasFilter("[DeletedAt] IS NULL");
+
         builder.HasOne(x => x.Profile)
             .WithMany(x => x.Users)
             .HasForeignKey(x => x.ProfileId)

@@ -12,11 +12,11 @@ public class UpdateUserCommandValidator : AbstractValidator<UpdateUserCommand>
 
         RuleFor(x => x.Name)
             .NotEmpty().WithMessage("El nombre del usuario no puede estar vacío.")
-            .MaximumLength(50).WithMessage("El nombre del usuario no puede tener más de 50 caracteres.");
+            .MaximumLength(100).WithMessage("El nombre del usuario no puede tener más de 100 caracteres.");
 
         RuleFor(x => x.LastName)
             .NotEmpty().WithMessage("El apellido del usuario no puede estar vacío.")
-            .MaximumLength(50).WithMessage("El apellido del usuario no puede tener más de 50 caracteres.");
+            .MaximumLength(100).WithMessage("El apellido del usuario no puede tener más de 100 caracteres.");
 
         RuleFor(x => x.Email)
             .NotEmpty().WithMessage("El correo electrónico del usuario no puede estar vacío.")

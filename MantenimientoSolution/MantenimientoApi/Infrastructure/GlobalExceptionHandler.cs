@@ -25,7 +25,7 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger)  : I
         {
             Status = statusCode,
             Title = title,
-            Detail = exception.Message,
+            Detail = statusCode == 500 ? "Error interno del servidor" : exception.Message,
             Instance = httpContext.Request.Path
         };
 

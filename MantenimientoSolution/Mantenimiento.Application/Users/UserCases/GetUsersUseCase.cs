@@ -16,7 +16,7 @@ public class GetUsersUseCase : IRequestHandler<GetUsersQuery, IEnumerable<UserRe
 
     public async Task<IEnumerable<UserResponse>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
     {
-        var query = _context.User.AsQueryable();
+        var query = _context.User.Include(u => u.Profile).AsNoTracking().AsQueryable();
 
         if (!string.IsNullOrEmpty(request.FullName))
         {
@@ -39,16 +39,29 @@ public class GetUsersUseCase : IRequestHandler<GetUsersQuery, IEnumerable<UserRe
         }
         // Exlude deleted users
         query = query.Where(u => u.DeletedAt == null);
+        query = query.OrderBy(u => u.Name + " " + u.LastName);
+        
+        if (request.PageNumber.HasValue && request.PageSize.HasValue)
+        {
+            var pageNumber = request.PageNumber.GetValueOrDefault(1);
+            var pageSize = request.PageSize.GetValueOrDefault(10);
+            var skip = (pageNumber - 1) * pageSize;
+            query = query.Skip(skip).Take(pageSize);
+        }
 
         var users = await query.ToListAsync(cancellationToken);
 
         return users.Select(u => new UserResponse(
             u.Id,
-            $"{u.Name} {u.LastName}",
+            u.Name,
+            u.LastName,
             u.Email,
             u.Phone,
             u.Active,
-            u.UpdatedAt
+            u.UpdatedAt,
+            u.LastLogin,
+            u.ProfileId,
+            u.Profile == null ? "" : u.Profile.Name
         ));
     }
 }

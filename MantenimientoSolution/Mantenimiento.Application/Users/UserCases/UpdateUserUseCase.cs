@@ -40,11 +40,15 @@ public class UpdateUserUseCase : IRequestHandler<UpdateUserCommand, UserResponse
 
         var userResponse = new UserResponse(
             user.Id,
-            $"{user.Name} {user.LastName}",
+            user.Name,
+            user.LastName,
             user.Email,
             user.Phone,
             user.Active,
-            user.UpdatedAt
+            user.UpdatedAt,
+            user.LastLogin,
+            null,
+            ""
         );
 
         return userResponse;

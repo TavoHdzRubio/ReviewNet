@@ -45,11 +45,15 @@ public class CreateUserUseCase : IRequestHandler<CreateUserCommand, UserResponse
 
         return new UserResponse(
             user.Id,
-            user.Active ? $"{user.Name} {user.LastName}" : $"{user.Name} {user.LastName} (Inactive)",
+            user.Name,
+            user.LastName,
             user.Email,
             user.Phone,
             user.Active,
-            user.UpdatedAt
+            user.UpdatedAt,
+            user.LastLogin,
+            null,
+            ""
         );
     }
 }

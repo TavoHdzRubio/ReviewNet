@@ -27,7 +27,8 @@ public class DeleteProfileUseCase : IRequestHandler<DeleteProfileCommand, Profil
         }
 
         // Can´t delete a profile if it has associated users
-        if (profile.Users.Any(u => u != null && u.DeletedAt == null))
+        var hasUsers = await _context.User.AnyAsync(u => u.ProfileId == profile.Id && u.DeletedAt == null, cancellationToken);
+        if (hasUsers)
         {
             throw new InvalidOperationException($"Cannot delete profile '{profile.Name}' because it has associated users.");
         }
