@@ -18,24 +18,21 @@ public class UpdateProfileUseCase : IRequestHandler<UpdateProfileCommand, Profil
 
     public async Task<ProfileResponse> Handle(UpdateProfileCommand request, CancellationToken cancellationToken)
     {
-        // Validation: Check if a profile with the same name already exists
-        var existingProfile = await _context.Profile
-            .AsNoTracking()
-            .FirstOrDefaultAsync(p => p.Name == request.Name && p.DeletedAt == null && p.Id != request.Id, cancellationToken);
-
-        if (existingProfile != null)
-        {
-            throw new InvalidOperationException($"Un perfil con el nombre de '{request.Name}' ya existe.");
-        }
-
         var profile = await _context.Profile
-            .Include(p => p.ProfilePermissions)
-            .Include(p => p.Users)
+            .Include(p => p.ProfilePermissions) // .Include(p => p.Users)
             .FirstOrDefaultAsync(p => p.Id == request.Id && p.DeletedAt == null, cancellationToken);
-
         if (profile == null)
         {
             throw new NotFoundException("Profile", request.Id);
+        }
+
+        // Validation: Check if a profile with the same name already exists
+        var nameTaken = await _context.Profile.AnyAsync(
+            p => p.Name == request.Name && p.Id != request.Id && p.DeletedAt == null,
+            cancellationToken);
+        if (nameTaken)
+        {
+            throw new InvalidOperationException($"Un perfil con el nombre de '{request.Name}' ya existe.");
         }
 
         profile.Name = request.Name;
@@ -43,25 +40,26 @@ public class UpdateProfileUseCase : IRequestHandler<UpdateProfileCommand, Profil
         profile.Active = request.Active;
         profile.UpdatedAt = DateTime.UtcNow;
 
-        // Update permissions
-        profile.ProfilePermissions.Clear();
-        foreach (var permissionId in request.PermissionIds)
+        // Permissions: apply only the difference instead of deleting everything and reinserting
+        var requestedIds = request.PermissionIds.Distinct().ToHashSet();
+        var currentIds = profile.ProfilePermissions.Select(pp => pp.PermissionId).ToHashSet();
+        var toRemove = profile.ProfilePermissions.Where(pp => !requestedIds.Contains(pp.PermissionId)).ToList();
+        _context.ProfilePermission.RemoveRange(toRemove);
+        foreach (var permissionId in requestedIds.Except(currentIds))
         {
-            profile.ProfilePermissions.Add(new ProfilePermission
-            {
-                ProfileId = profile.Id,
-                PermissionId = permissionId
-            });
+            profile.ProfilePermissions.Add(new ProfilePermission { PermissionId = permissionId });
         }
-
         await _context.SaveChangesAsync(cancellationToken);
 
+        // The counting id perforrmed by SQL, without loading users
+        // El conteo lo hace SQL, sin cargar usuarios
+        var userCount = await _context.User.CountAsync(u => u.ProfileId == profile.Id && u.DeletedAt == null, cancellationToken);
         return new ProfileResponse
         (
             profile.Id,
             profile.Name,
             profile.Description,
-            profile.Users.Count(u => u != null && u.DeletedAt == null),
+            userCount,
             profile.Active,
             profile.UpdatedAt
         );

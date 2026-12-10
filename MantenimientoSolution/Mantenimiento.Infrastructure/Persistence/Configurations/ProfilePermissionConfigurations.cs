@@ -18,11 +18,11 @@ public class ProfilePermissionConfigurations : IEntityTypeConfiguration<ProfileP
         builder.HasOne(p => p.Profile)
             .WithMany(p => p.ProfilePermissions)
             .HasForeignKey(x => x.ProfileId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
         
         builder.HasOne(p => p.Permission)
             .WithMany(p => p.ProfilePermissions)
             .HasForeignKey(p => p.PermissionId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
