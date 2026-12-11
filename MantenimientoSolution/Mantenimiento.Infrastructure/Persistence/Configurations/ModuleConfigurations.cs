@@ -16,5 +16,8 @@ public class ModuleConfigurations : IEntityTypeConfiguration<Module>
         builder.Property(u => u.CreatedAt).IsRequired();
         builder.Property(u => u.UpdatedAt).IsRequired(false);
         builder.Property(u => u.DeletedAt).IsRequired(false);
+
+        // El nombre solo es único entre módulos no borrados.
+        builder.HasIndex(u => u.Name).IsUnique().HasFilter("[DeletedAt] IS NULL");
     }
 }

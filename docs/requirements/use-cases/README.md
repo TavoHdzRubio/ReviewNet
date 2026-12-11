@@ -15,7 +15,12 @@ Cada caso de uso protegido tiene una **clave de permiso** `modulo.accion` (se gu
 | Usuarios | Crear | `POST /api/User` | `users.create` | 🟡 |
 | Usuarios | Editar | `PUT /api/User/{id}` | `users.update` | ✅ |
 | Usuarios | Eliminar | `DELETE /api/User/{id}` | `users.delete` | ✅ |
-| Perfiles | Listar, consultar, crear, editar, eliminar | sin controlador | `profiles.*` | 🟡 |
+| Perfiles | Listar, consultar, crear, editar, eliminar | `/api/Profile` | `profiles.*` | 🟡 |
+| Módulos | Listar | `GET /api/modules` | `modules.list` | 🟡 falta la consulta |
+| Módulos | Consultar | `GET /api/modules/{id}` | `modules.read` | 🟡 falta la consulta |
+| Módulos | Crear | `POST /api/modules` | `modules.create` | 🟡 falta la consulta |
+| Módulos | Editar | `PUT /api/modules/{id}` | `modules.update` | 🟡 falta la consulta |
+| Módulos | Eliminar | `DELETE /api/modules/{id}` | `modules.delete` | 🟡 falta la consulta |
 | Autenticación | Iniciar sesión, renovar, cerrar sesión | — | públicos o solo autenticado | ⬜ |
 
 ## Plantilla

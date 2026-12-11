@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{base_url}}api/modules"
+method: GET
+queryParams:
+  - key: name
+    value: equi
+    disabled: true
+    description: ""
+  - key: pageNumber
+    value: "1"
+    disabled: true
+    description: ""
+  - key: pageSize
+    value: "10"
+    disabled: true
+    description: ""
+order: 1000

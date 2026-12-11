@@ -21,11 +21,13 @@ Detectada y revisada por lectura del código el 2026-12-10; no se reprodujo en e
 | 8 | 🟡 Nombre y `UpdatedAt` resueltos; la cuenta de usuarios sigue cargando `Users` con `Include` en lugar de `CountAsync` | `UpdateProfileUseCase` |
 | 9 | 🟡 Índices definidos; falta crear y aplicar la migración | Configuraciones EF |
 | 10 | 🟡 Configuraciones corregidas; falta crear y aplicar la migración | Configuraciones EF |
-| 11 | 🟡 Listados ordenados; falta un tamaño máximo de página | Casos de uso de listado |
+| 11 | 🟡 Orden y máximo de 100 listos; falta escribir la consulta de paginación | Casos de uso de listado |
 | 12 | ✅ Nombre y apellido: límites distintos al crear y editar | Validadores de User |
 | 13 | ✅ El 500 expone el mensaje interno de la excepción | `GlobalExceptionHandler` |
-| 18 | `OrderBy` después de `Skip`/`Take`: se pagina antes de ordenar | `GetMaintenanceOrderStatusUseCase` |
+| 18 | ✅ `OrderBy` después de `Skip`/`Take`: se paginaba antes de ordenar | `GetMaintenanceOrderStatusUseCase` |
 | 19 | ✅ Perfil asignable al crear y editar usuarios |
+| 20 | `GET /api/Profile/{id}` devuelve la entidad con sus relaciones; es probable que falle por un ciclo al serializar (visto por lectura, sin reproducir) | `GetProfileByIdUseCase` |
+| 21 | El `PUT` responde un `CreatedAtAction` dentro de `Ok` y el `POST` devuelve la petición en vez del perfil | `ProfileController` |
 
 ## Limpieza
 | # | Problema |

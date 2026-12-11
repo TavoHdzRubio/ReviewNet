@@ -1,5 +1,5 @@
 services:
-  infrastructure-unit-tests:
+  unit-tests:
     profiles:
       - tools
     build:

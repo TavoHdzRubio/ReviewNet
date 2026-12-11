@@ -1,4 +1,5 @@
 using FluentValidation;
+using Mantenimiento.Application.Common.Pagination;
 using Mantenimiento.Application.Profiles.DTOs;
 
 namespace Mantenimiento.Application.Profiles.Validators;
@@ -11,14 +12,6 @@ public class GetProfilesQueryValidator : AbstractValidator<GetProfilesQuery>
             .MaximumLength(100)
             .WithMessage("Name must not exceed 100 characters.");
 
-        RuleFor(x => x.Page)
-            .GreaterThan(0)
-            .When(x => x.Page.HasValue)
-            .WithMessage("Page must be greater than 0.");
-
-        RuleFor(x => x.PageSize)
-            .GreaterThan(0)
-            .When(x => x.PageSize.HasValue)
-            .WithMessage("PageSize must be greater than 0.");
+        this.AddPaginationRules(x => x.PageNumber, x => x.PageSize);
     }
 }

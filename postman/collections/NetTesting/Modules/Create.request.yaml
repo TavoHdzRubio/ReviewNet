@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{base_url}}api/modules"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "name": "Equipos",
+        "description": "Permisos sobre equipos",
+        "active": true
+    }
+order: 3000

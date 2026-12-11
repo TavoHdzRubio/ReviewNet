@@ -209,6 +209,10 @@ namespace Mantenimiento.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasFilter("[DeletedAt] IS NULL");
+
                     b.ToTable("Module");
                 });
 

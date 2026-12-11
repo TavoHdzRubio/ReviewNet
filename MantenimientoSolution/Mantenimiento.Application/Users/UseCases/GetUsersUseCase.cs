@@ -1,12 +1,13 @@
 using Mantenimiento.Application.Users.DTOs;
 using Mantenimiento.Application.Interfaces;
 using Mantenimiento.Application.Users;
-using Microsoft.EntityFrameworkCore;
+using Mantenimiento.Application.Common.Models;
+using Mantenimiento.Application.Common.Pagination;
 using MediatR;
 
 namespace Mantenimiento.Application.Users.UseCases;
 
-public class GetUsersUseCase : IRequestHandler<GetUsersQuery, IEnumerable<UserResponse>>
+public class GetUsersUseCase : IRequestHandler<GetUsersQuery, PagedResponse<UserResponse>>
 {
     private readonly IAppDbContext _context;
 
@@ -15,7 +16,7 @@ public class GetUsersUseCase : IRequestHandler<GetUsersQuery, IEnumerable<UserRe
         _context = context;
     }
 
-    public async Task<IEnumerable<UserResponse>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
+    public Task<PagedResponse<UserResponse>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
     {
         var query = _context.User.AsQueryable(); // .Include(u => u.Profile).AsNoTracking()
 
@@ -41,15 +42,10 @@ public class GetUsersUseCase : IRequestHandler<GetUsersQuery, IEnumerable<UserRe
         // Exlude deleted users
         query = query.Where(u => u.DeletedAt == null);
         query = query.OrderBy(u => u.Name + " " + u.LastName);
-        
-        if (request.PageNumber.HasValue && request.PageSize.HasValue)
-        {
-            var pageNumber = request.PageNumber.GetValueOrDefault(1);
-            var pageSize = request.PageSize.GetValueOrDefault(10);
-            var skip = (pageNumber - 1) * pageSize;
-            query = query.Skip(skip).Take(pageSize);
-        }
 
-        return await query.Select(UserProjections.ToResponse).ToListAsync(cancellationToken);;
+        return query.Select(UserProjections.ToResponse).ToPagedResponseAsync(
+            request.PageNumber ?? PaginationDefaults.PageNumber,
+            request.PageSize ?? PaginationDefaults.PageSize,
+            cancellationToken);
     }
 }

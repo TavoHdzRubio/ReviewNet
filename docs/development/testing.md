@@ -4,7 +4,7 @@
 | Proyecto | Tipo | Qué prueba | Estado |
 |---|---|---|---|
 | `tests/Infrastructure.UnitTests` | Unitarias | Hashing; después generación de tokens | 🟡 |
-| `tests/Application.UnitTests` | Unitarias | Casos de uso y validadores | ⬜ |
+| `tests/Application.UnitTests` | Unitarias | Casos de uso y validadores, con SQLite en memoria | 🟡 módulos, perfiles (permisos) y listados |
 | `tests/Api.IntegrationTests` | Integración | HTTP, serialización, autorización 401/403, base de datos | ⬜ |
 | `tests/Domain.UnitTests` | Unitarias | Reglas dentro de las entidades | ⬜ cuando haya reglas |
 | `tests/ArchitectureTests` | Arquitectura | Que las capas respeten sus dependencias (NetArchTest o ArchUnitNET) | ⬜ opcional |
@@ -28,4 +28,9 @@ Son las pruebas más rápidas: sin base de datos ni mocks.
 - Por caso de uso, como mínimo: camino feliz, no encontrado y cada regla de negocio.
 
 ## Ejecución
-En Docker (ver [Puesta en marcha](getting-started.md)). `Dockerfile.tests` solo ejecuta `Infrastructure.UnitTests`; al agregar proyectos hay que actualizarlo o añadir servicios en `compose.yaml`. El nombre del servicio actual deberá generalizarse.
+En Docker (ver [Puesta en marcha](getting-started.md)). El servicio `unit-tests` ejecuta todos los proyectos de prueba de `MantenimientoSolution.slnx`: un proyecto nuevo basta con agregarlo a la solución. Para ejecutar solo una parte, añade un filtro al final del comando, por ejemplo `--filter "FullyQualifiedName~Modules"`.
+
+## Base de datos en las pruebas
+`TestDatabase` (en `Application.UnitTests`) abre una base SQLite en memoria, crea las tablas desde el modelo con `EnsureCreated` (no desde las migraciones) y usa el mismo `AppDbContext` de la aplicación. Prepara, ejecuta y comprueba con contextos distintos.
+
+SQLite distingue mayúsculas, no aplica longitudes máximas y traduce algunas consultas de otro modo: una prueba en verde no garantiza el comportamiento en SQL Server.

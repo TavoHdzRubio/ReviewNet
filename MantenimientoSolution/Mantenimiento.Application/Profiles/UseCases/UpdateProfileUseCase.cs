@@ -4,16 +4,19 @@ using Microsoft.EntityFrameworkCore;
 using Mantenimiento.Application.Interfaces;
 using Mantenimiento.Application.Profiles.DTOs;
 using Mantenimiento.Application.Common.Exceptions;
+using Microsoft.Extensions.Logging;
 
 namespace Mantenimiento.Application.Profiles.UseCases;
 
 public class UpdateProfileUseCase : IRequestHandler<UpdateProfileCommand, ProfileResponse>
 {
     private readonly IAppDbContext _context;
+    private readonly ILogger<UpdateProfileUseCase> _logger;
 
-    public UpdateProfileUseCase(IAppDbContext context)
+    public UpdateProfileUseCase(IAppDbContext context, ILogger<UpdateProfileUseCase> logger)
     {
         _context = context;
+        _logger = logger;
     }
 
     public async Task<ProfileResponse> Handle(UpdateProfileCommand request, CancellationToken cancellationToken)
@@ -35,13 +38,15 @@ public class UpdateProfileUseCase : IRequestHandler<UpdateProfileCommand, Profil
             throw new InvalidOperationException($"Un perfil con el nombre de '{request.Name}' ya existe.");
         }
 
+        var requestedIds = request.PermissionIds.Distinct().ToHashSet();
+        await ProfilePermissionRules.EnsureAssignableAsync(_context, requestedIds, _logger, cancellationToken);
+
         profile.Name = request.Name;
         profile.Description = request.Description;
         profile.Active = request.Active;
         profile.UpdatedAt = DateTime.UtcNow;
 
         // Permissions: apply only the difference instead of deleting everything and reinserting
-        var requestedIds = request.PermissionIds.Distinct().ToHashSet();
         var currentIds = profile.ProfilePermissions.Select(pp => pp.PermissionId).ToHashSet();
         var toRemove = profile.ProfilePermissions.Where(pp => !requestedIds.Contains(pp.PermissionId)).ToList();
         _context.ProfilePermission.RemoveRange(toRemove);

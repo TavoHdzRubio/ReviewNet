@@ -16,6 +16,7 @@ Sistema de órdenes de mantenimiento de equipos. Proyecto de entrenamiento en .N
 | architecture | [Modelo de dominio](architecture/domain-model.md) | Entidades y relaciones |
 | architecture | [Seguridad](architecture/security.md) | JWT, refresh token y permisos |
 | architecture | [Decisiones (ADR)](architecture/adr/README.md) | Por qué se decidió cada cosa |
+| design | [Módulos](design/modules.md) | Diseño y avance de la administración de módulos |
 | api | [Convenciones](api/conventions.md) | Rutas, respuestas y errores |
 | development | [Puesta en marcha](development/getting-started.md) | Ejecución con Docker |
 | development | [Configuración](development/configuration.md) | Variables de entorno y secretos |

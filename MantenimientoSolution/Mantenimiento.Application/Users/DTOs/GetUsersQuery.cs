@@ -1,8 +1,9 @@
+using Mantenimiento.Application.Common.Models;
 using MediatR;
 
 namespace Mantenimiento.Application.Users.DTOs;
 
-public class GetUsersQuery : IRequest<IEnumerable<UserResponse>>
+public class GetUsersQuery : IRequest<PagedResponse<UserResponse>>
 {
     public string? FullName { get; set; }
     public string? Email { get; set; }

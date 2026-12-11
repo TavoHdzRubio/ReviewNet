@@ -1,11 +1,11 @@
 # 0004 Estrategia de pruebas
 
-**Estado:** Propuesto
+**Estado:** Aceptado (2026-12-10). Aplicado en Application; las pruebas de API siguen pendientes.
 
 ## Contexto
 Los casos de uso consultan `DbSet<T>` directamente, difícil de simular con mocks. Todo se ejecuta en Docker.
 
-## Decisión propuesta
+## Decisión
 - xUnit en todos los proyectos de prueba.
 - Application: SQLite en memoria como base de datos de prueba. No usar el proveedor InMemory de EF Core, que no se comporta como una base relacional.
 - API: `WebApplicationFactory` contra un SQL Server de pruebas definido en `compose.yaml`.

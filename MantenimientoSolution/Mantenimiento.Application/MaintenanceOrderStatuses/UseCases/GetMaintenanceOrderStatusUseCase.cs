@@ -1,12 +1,12 @@
 using Mantenimiento.Application.MaintenanceOrderStatuses.DTOs;
 using Mantenimiento.Application.Interfaces;
-using Mantenimiento.Domain.Entities;
-using Microsoft.EntityFrameworkCore;
+using Mantenimiento.Application.Common.Models;
+using Mantenimiento.Application.Common.Pagination;
 using MediatR;
 
 namespace Mantenimiento.Application.MaintenanceOrderStatuses.UseCases;
 
-public class GetMaintenanceOrderStatusUseCase : IRequestHandler<GetMaintenanceOrderStatusRequest, IEnumerable<MaintenanceOrderStatusResponse>>
+public class GetMaintenanceOrderStatusUseCase : IRequestHandler<GetMaintenanceOrderStatusRequest, PagedResponse<MaintenanceOrderStatusResponse>>
 {
     private readonly IAppDbContext _context;
 
@@ -15,7 +15,7 @@ public class GetMaintenanceOrderStatusUseCase : IRequestHandler<GetMaintenanceOr
         _context = context;
     }
 
-    public async Task<IEnumerable<MaintenanceOrderStatusResponse>> Handle(GetMaintenanceOrderStatusRequest request, CancellationToken ct = default)
+    public Task<PagedResponse<MaintenanceOrderStatusResponse>> Handle(GetMaintenanceOrderStatusRequest request, CancellationToken ct = default)
     {
         var query = _context.MaintenanceOrderStatus.AsQueryable();
 
@@ -24,15 +24,13 @@ public class GetMaintenanceOrderStatusUseCase : IRequestHandler<GetMaintenanceOr
             query = query.Where(x => x.Name.Contains(request.Name));
         }
 
-        if (request.PageNumber.HasValue && request.PageSize.HasValue)
-        {
-            query = query.Skip((request.PageNumber.Value - 1) * request.PageSize.Value)
-                         .Take(request.PageSize.Value);
-        }
-
-        query = query.OrderBy(x => x.Name);
-
-        IEnumerable<MaintenanceOrderStatus> result = await query.ToListAsync(ct);
-        return result.Select(x => new MaintenanceOrderStatusResponse(x.Id, x.Name));
+        // El orden va antes de paginar; si no, se ordenaría solo la página ya cortada.
+        return query
+            .OrderBy(x => x.Name)
+            .Select(x => new MaintenanceOrderStatusResponse(x.Id, x.Name))
+            .ToPagedResponseAsync(
+                request.PageNumber ?? PaginationDefaults.PageNumber,
+                request.PageSize ?? PaginationDefaults.PageSize,
+                ct);
     }
 }

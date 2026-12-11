@@ -1,4 +1,5 @@
 using FluentValidation;
+using Mantenimiento.Application.Common.Pagination;
 using Mantenimiento.Application.Users.DTOs;
 
 namespace Mantenimiento.Application.Users.Validators;
@@ -17,12 +18,6 @@ public class GetUsersQueryValidator : AbstractValidator<GetUsersQuery>
         RuleFor(x => x.Phone)
             .MaximumLength(20).WithMessage("El número de teléfono no puede exceder los 20 caracteres.");
 
-        RuleFor(x => x.PageNumber)
-            .GreaterThan(0).WithMessage("El número de página debe ser mayor que cero.")
-            .When(x => x.PageNumber.HasValue);
-
-        RuleFor(x => x.PageSize)
-            .GreaterThan(0).WithMessage("El tamaño de página debe ser mayor que cero.")
-            .When(x => x.PageSize.HasValue);
+        this.AddPaginationRules(x => x.PageNumber, x => x.PageSize);
     }
 }

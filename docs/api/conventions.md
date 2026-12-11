@@ -12,7 +12,7 @@
 | Eliminar | 204 |
 
 - Responder siempre con un DTO `...Response`, nunca con una entidad.
-- Paginación: `pageNumber` y `pageSize`, con valores por defecto y máximo. 🟡
+- Paginación: todo listado acepta `pageNumber` (por defecto 1) y `pageSize` (por defecto 10, máximo 100) y responde `{ "items": [...], "totalCount": n }`, donde `totalCount` es el total sin paginar. 🟡 Falta escribir la consulta común (`PaginationQueryableExtensions`).
 
 ## Errores (`ProblemDetails`)
 | Origen | Código |
@@ -22,10 +22,12 @@
 | `UnauthorizedAccessException` | 401 |
 | Sin permiso | 403 ⬜ |
 | `NotFoundException`, `KeyNotFoundException` | 404 |
-| Duplicados | 409 ⬜ (hoy 400) |
+| Duplicados (`ConflictException`) | 409. 🟡 Usuarios y perfiles aún responden 400 |
 | No controlado | 500 |
 
-Pendiente: los errores de validación devuelven la lista de FluentValidation en lugar de `ValidationProblemDetails`, y el 500 expone `exception.Message`.
+Un 4xx se registra como Warning sin traza; un 500 como Error con la excepción completa, y su respuesta no incluye el detalle interno.
+
+Pendiente: los errores de validación devuelven la lista de FluentValidation en lugar de `ValidationProblemDetails`.
 
 ## Contrato
 Swagger UI en `/swagger` (solo en Development). Colección de Postman en `postman/`.

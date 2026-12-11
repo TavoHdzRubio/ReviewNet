@@ -1,5 +1,6 @@
 namespace Mantenimiento.Application.Equipment.DTOs;
 
+using Mantenimiento.Application.Common.Models;
 using MediatR;
 
 public sealed record GetEquipmentsRequest(
@@ -9,4 +10,4 @@ public sealed record GetEquipmentsRequest(
     bool? Active,
     int? PageNumber,
     int? PageSize
-): IRequest<IEnumerable<EquipmentResponse>>;
+): IRequest<PagedResponse<EquipmentResponse>>;

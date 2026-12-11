@@ -1,12 +1,13 @@
 using Mantenimiento.Application.Profiles.DTOs;
 using Mantenimiento.Application.Interfaces;
-using Mantenimiento.Domain.Entities;
+using Mantenimiento.Application.Common.Models;
+using Mantenimiento.Application.Common.Pagination;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace Mantenimiento.Application.Profiles.UseCases;
 
-public class GetProfilesUseCase : IRequestHandler<GetProfilesQuery, IEnumerable<ProfileResponse>>
+public class GetProfilesUseCase : IRequestHandler<GetProfilesQuery, PagedResponse<ProfileResponse>>
 {
     private readonly IAppDbContext _context;
 
@@ -15,7 +16,7 @@ public class GetProfilesUseCase : IRequestHandler<GetProfilesQuery, IEnumerable<
         _context = context;
     }
 
-    public async Task<IEnumerable<ProfileResponse>> Handle(GetProfilesQuery request, CancellationToken cancellationToken)
+    public Task<PagedResponse<ProfileResponse>> Handle(GetProfilesQuery request, CancellationToken cancellationToken)
     {
         var profilesQuery = _context.Profile.AsNoTracking().AsQueryable();
 
@@ -41,12 +42,9 @@ public class GetProfilesUseCase : IRequestHandler<GetProfilesQuery, IEnumerable<
                         p.UpdatedAt
                     );
 
-        if (request.Page.HasValue && request.PageSize.HasValue)
-        {
-            var skip = (request.Page.Value - 1) * request.PageSize.Value;
-            query = query.Skip(skip).Take(request.PageSize.Value);
-        }
-
-        return await query.ToListAsync(cancellationToken);;
+        return query.ToPagedResponseAsync(
+            request.PageNumber ?? PaginationDefaults.PageNumber,
+            request.PageSize ?? PaginationDefaults.PageSize,
+            cancellationToken);
     }
 }

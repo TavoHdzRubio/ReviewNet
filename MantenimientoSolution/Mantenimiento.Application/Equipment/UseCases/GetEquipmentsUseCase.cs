@@ -1,14 +1,13 @@
 namespace Mantenimiento.Application.Equipment.UseCases;
 
-using Mantenimiento.Application.Common.Exceptions;
+using Mantenimiento.Application.Common.Models;
+using Mantenimiento.Application.Common.Pagination;
 using Mantenimiento.Application.Equipment.DTOs;
 using Mantenimiento.Application.Interfaces;
-using Mantenimiento.Domain.Entities;
-using Microsoft.EntityFrameworkCore;
 using MediatR;
 
 
-public class GetEquipmentsUseCase : IRequestHandler<GetEquipmentsRequest, IEnumerable<EquipmentResponse>>
+public class GetEquipmentsUseCase : IRequestHandler<GetEquipmentsRequest, PagedResponse<EquipmentResponse>>
 {
     private readonly IAppDbContext _context;
 
@@ -17,7 +16,7 @@ public class GetEquipmentsUseCase : IRequestHandler<GetEquipmentsRequest, IEnume
         _context = context;
     }
 
-    public async Task<IEnumerable<EquipmentResponse>> Handle(GetEquipmentsRequest request, CancellationToken ct = default)
+    public Task<PagedResponse<EquipmentResponse>> Handle(GetEquipmentsRequest request, CancellationToken ct = default)
     {
         var query = _context.Equipment.AsQueryable();
 
@@ -45,20 +44,18 @@ public class GetEquipmentsUseCase : IRequestHandler<GetEquipmentsRequest, IEnume
         query = query.Where(e => e.DeletedAt == null);
         query = query.OrderBy(e => e.Name);
 
-        if (request.PageNumber.HasValue && request.PageSize.HasValue)
-        {
-            int skip = (request.PageNumber.Value - 1) * request.PageSize.Value;
-            query = query.Skip(skip).Take(request.PageSize.Value);
-        }
-
-        var equipmentList = await query.ToListAsync(ct);
-        return equipmentList.Select(e => new EquipmentResponse(
-            e.Id,
-            e.Code,
-            e.Name,
-            e.Area,
-            e.Active,
-            e.UpdatedAt
-        ));
+        return query
+            .Select(e => new EquipmentResponse(
+                e.Id,
+                e.Code,
+                e.Name,
+                e.Area,
+                e.Active,
+                e.UpdatedAt
+            ))
+            .ToPagedResponseAsync(
+                request.PageNumber ?? PaginationDefaults.PageNumber,
+                request.PageSize ?? PaginationDefaults.PageSize,
+                ct);
     }
 }

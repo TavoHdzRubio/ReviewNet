@@ -14,7 +14,7 @@ Desde `MantenimientoSolution/`:
 |---|---|
 | API (puerto 8080) | `docker compose up --build mantenimiento-api` |
 | API en desarrollo con recarga (puerto 8081) | `docker compose --profile dev up --build --watch mantenimiento-api-dev` |
-| Pruebas | `docker compose run --rm --build infrastructure-unit-tests` |
+| Pruebas | `docker compose run --rm --build unit-tests` |
 | Detener | `docker compose down` |
 
 Swagger: `http://localhost:8080/swagger` o `http://localhost:8081/swagger`.
