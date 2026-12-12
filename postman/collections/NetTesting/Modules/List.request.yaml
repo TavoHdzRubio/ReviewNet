@@ -6,6 +6,10 @@ queryParams:
     value: equi
     disabled: true
     description: ""
+  - key: active
+    value: "true"
+    disabled: true
+    description: ""
   - key: pageNumber
     value: "1"
     disabled: true

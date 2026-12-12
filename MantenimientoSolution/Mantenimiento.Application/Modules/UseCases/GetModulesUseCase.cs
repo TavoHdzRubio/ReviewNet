@@ -18,7 +18,7 @@ public class GetModulesUseCase : IRequestHandler<GetModulesQuery, PagedResponse<
     public Task<PagedResponse<ModuleResponse>> Handle(GetModulesQuery request, CancellationToken cancellationToken)
     {
         return _context.Module
-            .BuildList(request.Name)
+            .BuildList(request.Name, request.Active)
             .ToPagedResponseAsync(
                 request.PageNumber ?? PaginationDefaults.PageNumber,
                 request.PageSize ?? PaginationDefaults.PageSize,

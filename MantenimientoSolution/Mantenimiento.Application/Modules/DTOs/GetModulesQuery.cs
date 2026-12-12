@@ -13,6 +13,9 @@ public class GetModulesQuery : IRequest<PagedResponse<ModuleResponse>>
         set => _name = value?.Trim();
     }
 
+    // null: devuelve activos e inactivos.
+    public bool? Active { get; set; }
+
     public int? PageNumber { get; set; }
     public int? PageSize { get; set; }
 }

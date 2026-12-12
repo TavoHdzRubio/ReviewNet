@@ -10,13 +10,13 @@ Un módulo agrupa los permisos de los endpoints que actúan sobre una entidad. E
 | Aclaraciones | ✅ Respondidas |
 | Diseño | ✅ Aprobado ([decisiones finales](#decisiones-finales)) |
 | Implementación (sin base de datos) | ✅ La API compila en Docker |
-| Archivo de migración `20261210214205_IndiceUnicoNombreModulo` | ✅ Generado, **sin aplicar** |
+| Archivo de migración `20261210214205_IndiceUnicoNombreModulo` | ✅ Generado y aplicado |
 | Pruebas escritas | ✅ |
 | Documentación y Postman | ✅ |
 | Consultas LINQ (desarrollador) | ✅ Las [7 consultas](#consultas-que-escribirás) escritas |
 | Revisión de las consultas | ✅ Correcciones aplicadas |
 | Ejecución de pruebas | ✅ 2026-12-10: 46 de Application y 3 de Infrastructure en verde |
-| Aplicar migración (desarrollador) | ⬜ |
+| Aplicar migración (desarrollador) | ✅ Aplicada |
 | Verificación manual contra SQL Server | ⬜ |
 
 ## 0. Alcance y decisiones
@@ -24,7 +24,7 @@ Un módulo agrupa los permisos de los endpoints que actúan sobre una entidad. E
 | Tema | Decisión |
 |---|---|
 | Nombre único | Entre módulos con `DeletedAt` vacío, al crear y al editar (sin contarse a sí mismo). Los inactivos reservan su nombre. Se recortan espacios y no se distingue mayúsculas |
-| Borrado | Lógico en el módulo y en sus permisos; físico en `ProfilePermission` |
+| Borrado | Lógico en el módulo y en sus permisos; físico en `ProfilePermission`. **No procede (409) si el módulo tiene permisos del sistema (`IsSystem`) no borrados** ([diseño de permisos](permissions.md)) |
 | Perfiles sin permisos | Permitido al borrar un módulo |
 | Permisos borrados | Crear y editar perfiles los rechaza |
 | `Active = false` | Sin cascada. La autorización futura lo tendrá en cuenta |
@@ -225,7 +225,7 @@ Hoy el manejador registra todo como Error con el texto "excepción no controlada
 
 | Método y ruta | Entrada | Éxito | Errores | Clave de permiso futura |
 |---|---|---|---|---|
-| `GET /api/modules` | `name`, `pageNumber`, `pageSize` | 200 página de módulos | 400 | `modules.list` |
+| `GET /api/modules` | `name`, `active`, `pageNumber`, `pageSize` | 200 página de módulos | 400 | `modules.list` |
 | `GET /api/modules/{id}` | `id` | 200 módulo | 400, 404 | `modules.read` |
 | `POST /api/modules` | Cuerpo de creación | 201 con `Location` y módulo | 400, 409 | `modules.create` |
 | `PUT /api/modules/{id}` | `id` y cuerpo de edición | 200 módulo | 400, 404, 409 | `modules.update` |
@@ -242,6 +242,7 @@ Hoy el manejador registra todo como Error con el texto "excepción no controlada
 | | `name`, `description` | texto | Igual que al crear |
 | | `active` | booleano | **Obligatorio**, para que omitirlo no reactive un módulo |
 | `GetModulesQuery` | `name` | texto | Opcional, coincidencia parcial, máx. 100 |
+| | `active` | booleano | Opcional. Sin valor devuelve activos e inactivos |
 | | `pageNumber` | entero | Por defecto 1, mínimo 1 |
 | | `pageSize` | entero | Por defecto 10, entre 1 y 100 |
 | `GetModuleByIdQuery`, `DeleteModuleCommand` | `id` | entero | Mayor que 0 |
@@ -363,7 +364,7 @@ Las rutas son relativas a `MantenimientoSolution/Mantenimiento.Application/`.
 | # | Método y archivo | Debe lograr | La usan |
 |---|---|---|---|
 | 1 | `ToPagedResponseAsync` en `Common/Pagination/PaginationQueryableExtensions.cs` | Contar el total y traer la página pedida | Los 5 listados |
-| 2 | `BuildList` en `Modules/ModuleQueries.cs` | Excluir borrados, filtrar por nombre, ordenar y proyectar con `permissionCount` | Listar |
+| 2 | `BuildList` en `Modules/ModuleQueries.cs` | Excluir borrados, filtrar por nombre y por `active` (opcional), ordenar y proyectar con `permissionCount` | Listar |
 | 3 | `FindResponseByIdAsync`, mismo archivo | Proyectar un módulo no borrado | Consultar, editar |
 | 4 | `NameExistsAsync`, mismo archivo | Saber si otro módulo no borrado usa el nombre | Crear, editar |
 | 5 | `FindForUpdateAsync`, mismo archivo | Traer el módulo no borrado, con seguimiento | Editar |

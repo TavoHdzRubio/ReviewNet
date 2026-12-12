@@ -19,6 +19,7 @@ public class AppDbContext : DbContext, IAppDbContext
     public DbSet<Profile> Profile { get; set; } = null!;
     public DbSet<Module> Module { get; set; } = null!;
     public DbSet<Permission> Permission { get; set; } = null!;
+    public DbSet<RequestMethod> RequestMethod { get; set; } = null!;
     public DbSet<ProfilePermission> ProfilePermission { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

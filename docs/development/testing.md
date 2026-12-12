@@ -4,7 +4,7 @@
 | Proyecto | Tipo | Qué prueba | Estado |
 |---|---|---|---|
 | `tests/Infrastructure.UnitTests` | Unitarias | Hashing; después generación de tokens | 🟡 |
-| `tests/Application.UnitTests` | Unitarias | Casos de uso y validadores, con SQLite en memoria | 🟡 módulos, perfiles (permisos) y listados |
+| `tests/Application.UnitTests` | Unitarias | Casos de uso y validadores, con SQLite en memoria | 🟡 módulos, permisos, métodos de petición, perfiles (permisos) y listados. En SQLite el `RowVersion` lo genera un contexto de pruebas, así que la colisión de concurrencia no se prueba |
 | `tests/Api.IntegrationTests` | Integración | HTTP, serialización, autorización 401/403, base de datos | ⬜ |
 | `tests/Domain.UnitTests` | Unitarias | Reglas dentro de las entidades | ⬜ cuando haya reglas |
 | `tests/ArchitectureTests` | Arquitectura | Que las capas respeten sus dependencias (NetArchTest o ArchUnitNET) | ⬜ opcional |

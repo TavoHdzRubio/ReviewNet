@@ -13,16 +13,23 @@ internal static class TestData
         return await database.AddAsync(module);
     }
 
+    // Ids del catálogo de métodos, sembrado por EnsureCreated.
+    public const int Get = 1;
+    public const int Post = 2;
+
     public static async Task<Permission> AddPermissionAsync(
-        this TestDatabase database, int moduleId, string key, bool active = true, DateTime? deletedAt = null)
+        this TestDatabase database, int moduleId, string key, bool active = true, DateTime? deletedAt = null,
+        bool isSystem = false, string? name = null, string? route = null, int methodId = Get)
     {
         var permission = new Permission
         {
             ModuleId = moduleId,
-            Name = key,
+            Name = name ?? key,
             Key = key,
-            Route = $"/api/{key}",
+            Route = route ?? $"/api/{key}",
+            MethodId = methodId,
             Active = active,
+            IsSystem = isSystem,
             DeletedAt = deletedAt
         };
         return await database.AddAsync(permission);

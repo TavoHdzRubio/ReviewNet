@@ -14,6 +14,7 @@ public interface IAppDbContext
     DbSet<Profile> Profile { get; }
     DbSet<Module> Module { get; }
     DbSet<Permission> Permission { get; }
+    DbSet<RequestMethod> RequestMethod { get; }
     DbSet<ProfilePermission> ProfilePermission { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

@@ -230,18 +230,32 @@ namespace Mantenimiento.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<int?>("DeletedBy")
+                        .HasColumnType("int");
 
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
+                    b.Property<bool>("IsSystem")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
                     b.Property<string>("Key")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("MethodId")
+                        .HasColumnType("int");
 
                     b.Property<int>("ModuleId")
                         .HasColumnType("int");
@@ -256,16 +270,37 @@ namespace Mantenimiento.Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedBy");
+
+                    b.HasIndex("DeletedBy");
 
                     b.HasIndex("Key")
                         .IsUnique()
                         .HasFilter("[DeletedAt] IS NULL");
 
-                    b.HasIndex("ModuleId");
+                    b.HasIndex("UpdatedBy");
+
+                    b.HasIndex("MethodId", "Route")
+                        .IsUnique()
+                        .HasFilter("[DeletedAt] IS NULL");
+
+                    b.HasIndex("ModuleId", "Name")
+                        .IsUnique()
+                        .HasFilter("[DeletedAt] IS NULL");
 
                     b.ToTable("Permission");
                 });
@@ -327,6 +362,51 @@ namespace Mantenimiento.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("ProfilePermission");
+                });
+
+            modelBuilder.Entity("Mantenimiento.Domain.Entities.RequestMethod", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("RequestMethod");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "GET"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "POST"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "PUT"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "PATCH"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "DELETE"
+                        });
                 });
 
             modelBuilder.Entity("Mantenimiento.Domain.Entities.User", b =>
@@ -428,11 +508,34 @@ namespace Mantenimiento.Infrastructure.Migrations
 
             modelBuilder.Entity("Mantenimiento.Domain.Entities.Permission", b =>
                 {
+                    b.HasOne("Mantenimiento.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Mantenimiento.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("DeletedBy")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Mantenimiento.Domain.Entities.RequestMethod", "Method")
+                        .WithMany("Permissions")
+                        .HasForeignKey("MethodId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Mantenimiento.Domain.Entities.Module", "Module")
                         .WithMany("Permissions")
                         .HasForeignKey("ModuleId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("Mantenimiento.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Method");
 
                     b.Navigation("Module");
                 });
@@ -486,6 +589,11 @@ namespace Mantenimiento.Infrastructure.Migrations
                     b.Navigation("ProfilePermissions");
 
                     b.Navigation("Users");
+                });
+
+            modelBuilder.Entity("Mantenimiento.Domain.Entities.RequestMethod", b =>
+                {
+                    b.Navigation("Permissions");
                 });
 
             modelBuilder.Entity("Mantenimiento.Domain.Entities.User", b =>

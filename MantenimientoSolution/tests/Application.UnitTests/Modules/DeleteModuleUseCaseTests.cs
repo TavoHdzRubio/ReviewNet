@@ -85,6 +85,35 @@ public sealed class DeleteModuleUseCaseTests : IDisposable
     }
 
     [Fact]
+    public async Task Handle_ModuleWithASystemPermission_ThrowsConflictAndChangesNothing()
+    {
+        var module = await _database.AddModuleAsync("Permisos");
+        var system = await _database.AddPermissionAsync(module.Id, "permissions.list", isSystem: true);
+        await _database.AddPermissionAsync(module.Id, "permissions.read");
+        await _database.AddProfileAsync("Administrador", system.Id);
+
+        await Assert.ThrowsAsync<ConflictException>(() => DeleteAsync(module.Id));
+
+        await using var context = _database.CreateContext();
+        Assert.Null((await context.Module.SingleAsync()).DeletedAt);
+        Assert.All(await context.Permission.ToListAsync(), p => Assert.Null(p.DeletedAt));
+        Assert.Single(await context.ProfilePermission.ToListAsync());
+    }
+
+    [Fact]
+    public async Task Handle_ModuleWithOnlyADeletedSystemPermission_IsDeleted()
+    {
+        var module = await _database.AddModuleAsync("Permisos");
+        await _database.AddPermissionAsync(
+            module.Id, "permissions.list", isSystem: true, deletedAt: TestData.PastDate);
+
+        await DeleteAsync(module.Id);
+
+        await using var context = _database.CreateContext();
+        Assert.NotNull((await context.Module.SingleAsync()).DeletedAt);
+    }
+
+    [Fact]
     public async Task Handle_UnknownModule_ThrowsNotFound()
     {
         await Assert.ThrowsAsync<NotFoundException>(() => DeleteAsync(999));

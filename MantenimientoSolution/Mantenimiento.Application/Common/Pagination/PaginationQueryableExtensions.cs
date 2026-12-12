@@ -21,9 +21,6 @@ public static class PaginationQueryableExtensions
         int skip = (pageNumber - 1) * pageSize;
         query = query.Skip(skip).Take(pageSize);
         var items = await query.ToListAsync(cancellationToken);
-        // TODO(manual): contar TotalCount sobre la consulta completa (sin paginar) y traer en Items
-        // solo la página pedida (saltar las anteriores y tomar pageSize), propagando cancellationToken.
-        // throw new NotImplementedException();
         return new PagedResponse<T>(
             items,
             TotalCount

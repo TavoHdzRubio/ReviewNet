@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{base_url}}api/permissions/1"
+method: PUT
+body:
+  type: json
+  content: |-
+    {
+        "name": "Listar equipos",
+        "description": "Permite listar los equipos",
+        "route": "/api/equipment",
+        "methodId": 1,
+        "key": "equipment.list",
+        "active": true,
+        "moduleId": 1
+    }
+order: 4000

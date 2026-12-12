@@ -22,6 +22,20 @@ public class DeleteModuleUseCase : IRequestHandler<DeleteModuleCommand>
         var module = await _context.Module.FindForDeleteAsync(request.Id, cancellationToken)
             ?? throw new NotFoundException("Module", request.Id);
 
+        // Un permiso del sistema protege funciones imprescindibles: mientras exista uno vigente, el módulo no se borra.
+        var systemKeys = module.Permissions
+            .Where(p => p.DeletedAt == null && p.IsSystem)
+            .Select(p => p.Key)
+            .ToList();
+        if (systemKeys.Count > 0)
+        {
+            _logger.LogWarning(
+                "Intento de borrar el módulo {ModuleId}, que contiene permisos del sistema: {Keys}",
+                module.Id, systemKeys);
+            throw new ConflictException(
+                $"El módulo contiene permisos del sistema y no se puede borrar: {string.Join(", ", systemKeys)}.");
+        }
+
         var deletedAt = DateTime.UtcNow;
         module.DeletedAt = deletedAt;
 

@@ -19,11 +19,11 @@ public sealed class GetModuleUseCasesTests : IDisposable
     }
 
     private async Task<PagedResponse<ModuleResponse>> ListAsync(
-        string? name = null, int? pageNumber = null, int? pageSize = null)
+        string? name = null, int? pageNumber = null, int? pageSize = null, bool? active = null)
     {
         await using var context = _database.CreateContext();
         var useCase = new GetModulesUseCase(context);
-        var query = new GetModulesQuery { Name = name, PageNumber = pageNumber, PageSize = pageSize };
+        var query = new GetModulesQuery { Name = name, Active = active, PageNumber = pageNumber, PageSize = pageSize };
         return await useCase.Handle(query, CancellationToken.None);
     }
 
@@ -78,6 +78,70 @@ public sealed class GetModuleUseCasesTests : IDisposable
 
         Assert.Equal("Usuarios", Assert.Single(response.Items).Name);
         Assert.Equal(1, response.TotalCount);
+    }
+
+    [Theory]
+    [InlineData(true, "Equipos")]
+    [InlineData(false, "Usuarios")]
+    public async Task List_ByActive_ReturnsOnlyThatValue(bool active, string expectedName)
+    {
+        await _database.AddModuleAsync("Equipos", active: true);
+        await _database.AddModuleAsync("Usuarios", active: false);
+
+        var response = await ListAsync(active: active);
+
+        Assert.Equal(expectedName, Assert.Single(response.Items).Name);
+        Assert.Equal(1, response.TotalCount);
+    }
+
+    [Fact]
+    public async Task List_WithoutActive_ReturnsActiveAndInactive()
+    {
+        await _database.AddModuleAsync("Equipos", active: true);
+        await _database.AddModuleAsync("Usuarios", active: false);
+
+        var response = await ListAsync();
+
+        Assert.Equal(["Equipos", "Usuarios"], response.Items.Select(m => m.Name));
+    }
+
+    [Fact]
+    public async Task List_ByActive_DoesNotReturnDeletedModules()
+    {
+        await _database.AddModuleAsync("Equipos", active: false);
+        await _database.AddModuleAsync("Perfiles", active: false, deletedAt: TestData.PastDate);
+
+        var response = await ListAsync(active: false);
+
+        Assert.Equal("Equipos", Assert.Single(response.Items).Name);
+    }
+
+    [Fact]
+    public async Task List_ByActiveAndName_CombinesBothFilters()
+    {
+        await _database.AddModuleAsync("Equipos", active: true);
+        await _database.AddModuleAsync("Equipos viejos", active: false);
+        await _database.AddModuleAsync("Usuarios", active: false);
+
+        var response = await ListAsync(name: "Equipos", active: false);
+
+        Assert.Equal("Equipos viejos", Assert.Single(response.Items).Name);
+        Assert.Equal(1, response.TotalCount);
+    }
+
+    [Fact]
+    public async Task List_ByActive_TotalCountIgnoresPagination()
+    {
+        for (var i = 1; i <= 3; i++)
+        {
+            await _database.AddModuleAsync($"Inactivo {i}", active: false);
+        }
+        await _database.AddModuleAsync("Activo", active: true);
+
+        var response = await ListAsync(active: false, pageNumber: 2, pageSize: 2);
+
+        Assert.Equal("Inactivo 3", Assert.Single(response.Items).Name);
+        Assert.Equal(3, response.TotalCount);
     }
 
     [Fact]

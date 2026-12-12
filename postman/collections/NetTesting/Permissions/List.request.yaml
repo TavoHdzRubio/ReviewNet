@@ -1,0 +1,29 @@
+$kind: http-request
+url: "{{base_url}}api/permissions"
+method: GET
+queryParams:
+  - key: name
+    value: list
+    disabled: true
+    description: ""
+  - key: moduleId
+    value: "1"
+    disabled: true
+    description: ""
+  - key: methodId
+    value: "1"
+    disabled: true
+    description: "1 GET, 2 POST, 3 PUT, 4 PATCH, 5 DELETE"
+  - key: active
+    value: "true"
+    disabled: true
+    description: ""
+  - key: pageNumber
+    value: "1"
+    disabled: true
+    description: ""
+  - key: pageSize
+    value: "10"
+    disabled: true
+    description: ""
+order: 1000
