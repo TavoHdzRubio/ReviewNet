@@ -1,5 +1,6 @@
 using Mantenimiento.Application.RequestMethods.DTOs;
 using Mantenimiento.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace Mantenimiento.Application.RequestMethods;
 
@@ -11,13 +12,20 @@ internal static class RequestMethodQueries
     {
         // TODO(manual): filtrar por nombre con coincidencia parcial (solo si viene), ordenar por nombre
         // y proyectar a RequestMethodResponse. Devuelve la consulta sin ejecutarla: la paginación la ejecuta.
-        throw new NotImplementedException();
+        if (!string.IsNullOrEmpty(name))
+        {
+            methods = methods.Where(m => m.Name.Contains(name));
+        }
+        methods = methods.OrderBy(m => m.Name);
+        return methods.Select(m => new RequestMethodResponse(
+            m.Id,
+            m.Name
+        ));
     }
 
     public static Task<bool> ExistsAsync(
         this IQueryable<RequestMethod> methods, int id, CancellationToken cancellationToken)
     {
-        // TODO(manual): saber si existe un método con ese id.
-        throw new NotImplementedException();
+        return methods.AnyAsync(m => m.Id == id, cancellationToken);
     }
 }

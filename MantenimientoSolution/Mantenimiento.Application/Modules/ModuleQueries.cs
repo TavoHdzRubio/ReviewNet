@@ -47,7 +47,7 @@ internal static class ModuleQueries
     {
         // TODO(manual): traer el módulo no borrado con ese id (sin seguimiento; se necesita su Name y su Active)
         // para validar el módulo destino de un permiso, o null si no existe o está borrado.
-        throw new NotImplementedException();
+        return modules.AsNoTracking().SingleOrDefaultAsync(m => m.Id == id && m.DeletedAt == null, cancellationToken);
     }
 
     public static Task<Module?> FindForDeleteAsync(

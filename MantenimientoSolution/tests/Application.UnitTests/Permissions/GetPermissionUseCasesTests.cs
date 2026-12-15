@@ -155,7 +155,7 @@ public sealed class GetPermissionUseCasesTests : IDisposable
         await _database.AddPermissionAsync(equipment.Id, "equipment.read", name: "Listar uno", active: false);
         await _database.AddPermissionAsync(users.Id, "users.list", name: "Listar", active: true);
 
-        var response = await ListAsync(name: "list", moduleId: equipment.Id, active: true);
+        var response = await ListAsync(name: "List", moduleId: equipment.Id, active: true);
 
         Assert.Equal("equipment.list", Assert.Single(response.Items).Key);
         Assert.Equal(1, response.TotalCount);
