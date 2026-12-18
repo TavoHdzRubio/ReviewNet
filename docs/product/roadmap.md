@@ -8,7 +8,7 @@
 | 3 | CRUD de usuarios | 🟡 |
 | 4 | CRUD de perfiles (sin controlador) | 🟡 |
 | 5 | Módulos y permisos (solo entidades) | ⬜ |
-| 6 | Inicio de sesión, JWT y refresh token | ⬜ |
+| 6 | Inicio de sesión, JWT y refresh token | 🟡 |
 | 7 | Autorización por permiso | ⬜ |
 | 8 | Órdenes de mantenimiento | ⬜ |
 | 9 | Frontend React + TypeScript | ⬜ |

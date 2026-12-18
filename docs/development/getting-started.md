@@ -5,7 +5,7 @@ Todo se ejecuta en Docker Desktop. No ejecutes `dotnet run`, `dotnet test` ni `d
 ## Requisitos
 - Docker Desktop.
 - SQL Server accesible desde los contenedores como `host.docker.internal,1433`.
-- La variable `MANTENIMIENTO_CONNECTION_STRING` (ver [Configuración](configuration.md)).
+- Un archivo `.env` en `MantenimientoSolution/` con `MANTENIMIENTO_CONNECTION_STRING` y `JWT_SECRET_KEY` (al menos 32 caracteres). Sin la segunda, Docker Compose se detiene con un mensaje. Ver [Configuración](configuration.md).
 
 ## Comandos
 Desde `MantenimientoSolution/`:

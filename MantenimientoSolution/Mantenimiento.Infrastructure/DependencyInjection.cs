@@ -22,6 +22,13 @@ public static class DependencyInjection
         // 3. Registrar el PasswordHasher
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
 
+        // 4. Regista las opciones y al proveedor de tokens JWT
+        services.AddOptions<JwtOptions>()
+            .BindConfiguration(JwtOptions.SectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddSingleton<IJwtProvider, JwtProvider>();
+
         return services;
     }
 }
